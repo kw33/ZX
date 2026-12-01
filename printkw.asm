@@ -89,6 +89,8 @@ lup2:
 
 stroka db 'Тестовая строчка ZX-Spectrum',128,0
 
+begin_of_block:
+
 ;--------------------------------------------------
 ; printkw_at
 ; printkw_draw
@@ -478,7 +480,7 @@ printkw_char
     ld a,(RectPrint.X1)
     jr .savex
 
-
+.doesntfeety:			 ;             ? ? ?
 
     ret
   nop
@@ -490,7 +492,8 @@ printkw_char
   nop
 
 ;--------------------------------------------------
-;-------------------
+end_of_block:
+;--------------------------------------------------
   include fontkw7.inc
 
 ;-----------
