@@ -9,7 +9,7 @@
     ld (PosX),a
 
     ld a,33
-    call printkw_char ; оконный вывод ))
+  ;  call printkw_char ; оконный вывод ))
 
 
   ;  ld hl,stroka
