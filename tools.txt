@@ -1,4 +1,6 @@
-lib-spectrum-master
-sjasmplus_examples_06.08.03_ZX-Spectrum
-sjasmplus-1.22.0.win
-sjasmplus-1.22.0-src
+Ассемблер:
+SjASMPlus Z80 Cross-Assembler v1.22.0 (https://github.com/z00m128/sjasmplus)
+
+Эмулятор:
+Emu80 v.4.0.571/qt (https://emu80.org)
+
