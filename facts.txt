@@ -1,3 +1,5 @@
 
 таймер:
 LET t=PEEK (23672)+PEEK (23673)*256
+
+git rm --cached files -r

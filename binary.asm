@@ -1,6 +1,7 @@
     device ZXSPECTRUM48
  
     org    55000 ; d6d8
+
 start
    ; include printkw.asm
    ; include hamming.asm
