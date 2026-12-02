@@ -2,9 +2,9 @@
  
     org    55000 ; d6d8
 start
-    include printkw.asm
+   ; include printkw.asm
    ; include hamming.asm
-   ; include loadkw.asm
+    include loadkw.asm
 end
 
     display    "START-END: ",/d,start," (",/h,start,") - ",/d,end," (",/h,end,")"
