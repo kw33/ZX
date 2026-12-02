@@ -1,4 +1,4 @@
-; делаем SAVE "" SCREEN$
+; делаем из бинарного файла экрана - .tap-файл
 
     device ZXSPECTRUM48
  
