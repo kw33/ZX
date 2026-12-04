@@ -3,4 +3,8 @@ SjASMPlus Z80 Cross-Assembler v1.22.0 (https://github.com/z00m128/sjasmplus)
 
 Эмулятор:
 Emu80 v.4.0.571/qt (https://emu80.org)
-
+Ещё:
+EmuZWin
+Fuse
+UnrealSpeccy Portable
+Spectaculator
