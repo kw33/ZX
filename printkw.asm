@@ -11,10 +11,8 @@
     ld a,33
   ;  call printkw_char ; оконный вывод ))
 
-
   ;  ld hl,stroka
   ;  call printkw_str_a
-
 
     ld bc,32
 lup1:
@@ -169,6 +167,7 @@ printkw_at
 ;--------------------------------------------------
 ; A - код 32..255
 ; рисует на всём экране
+; даже часть символа (на правом крае и нижнем крае экрана)
 
 printkw_draw
     ld hl,(ScrAddr)
@@ -214,13 +213,13 @@ printkw_draw
 
     ; HL - адр.симв.
     ; С - кол-во строк символа
-.lp_line:  ; вывод строк символа  HL С
+.lp_line:  ; вывод строк символа
     ld a,(Shift)
     ld b,a
     ld d,0
     ld a,(hl) ; биты симв 1й байт
     inc hl
-    or a ; CF=0
+    or a   ; CF=0
     inc b  ; чтоб зайти в конец цикла из-за b=0
     jr .lp_cond
 .lp_shift: ; сдвиг строки символа
@@ -228,13 +227,13 @@ printkw_draw
     rr d   ; CF на выходе = 0
 .lp_cond:
     djnz .lp_shift
-    ld e,a ; E D - символ
+    ld e,a ; E D - строка символа
 
     push hl
     ld hl,(ScrAddrTmp)
     ld a,(Mask)
     and (hl)
-    or e ; 1й байт символа
+    or e   ; 1й байт символа
     ld (hl),a
     ; тут второй байт оброботываим
     inc l
@@ -244,7 +243,7 @@ printkw_draw
     ld a,(Mask+1)
     and (hl)
     or d ; 2й
-    ld (hl),a
+    ld (hl),a	     ; D R A W   E N D
 .cross_edge:
     dec l
 	    ; на 1 пиксель ниже -----------------
