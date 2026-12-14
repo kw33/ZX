@@ -1,4 +1,4 @@
-; стартуeм тут
+; стартуeм тут                      386 байтов
 
     ;ld hl,FontKW
     ;call printkw_font
@@ -211,7 +211,7 @@ printkw_draw
     ld e,a
     ld (Mask),de
 
-    ; HL - адр.симв.
+    ; HL - адрес символа в фонте
     ; С - кол-во строк символа
 .lp_line:  ; вывод строк символа
     ld a,(Shift)
