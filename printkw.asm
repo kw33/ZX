@@ -180,14 +180,14 @@ printkw_draw
     ret c ; если A < 32, выход
     jr z,.no_srch ; если A=32
 
-    ; умножение в цикле. A * C+1 (используем DE)
+    ; умножение в цикле. A * C+1 (используем DE)   1
     ; HL - адрес, C=высота
     ld d,0
     ld e,a ; DE-код
     ld b,c
     add hl,de;байт маски (+1)
 .lp_mul:
-    add hl,de
+    add hl,de ; 11 ткт 1 б
     djnz .lp_mul
 .no_srch:
 
@@ -204,8 +204,8 @@ printkw_draw
     inc b ; чтоб зайти в конец цикла из-за b=0
     jr .lp_cond_mask
 .lp_shift_mask:
-    rra  ; вправо через CF
-    rr d ; CF на выходе = 1
+    rra  ; вправо через CF    4 ткт 1 б
+    rr d ; CF на выходе = 1   8 ткт 2 б
 .lp_cond_mask:
     djnz .lp_shift_mask
     ld e,a
