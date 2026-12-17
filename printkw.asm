@@ -1,14 +1,14 @@
-; стартуeм тут                      386 байтов
+; стартуeм тут                      383 байтa
 
     ;ld hl,FontKW
     ;call printkw_font
   ;  ld h,189
   ;  ld l,252
   ;  call printkw_at
-    ld a,253
+    ld a,128;253
     ld (PosX),a
 
-    ld a,33
+  ;  ld a,33
   ;  call printkw_char ; оконный вывод ))
 
   ;  ld hl,stroka
@@ -24,6 +24,17 @@ lup1:
     ld a,0 ; до 255
     or c
     jr nz,lup1
+
+    ld bc,32
+lup2:
+    push bc
+    ld a,c
+    call printkw_char_a
+    pop bc
+    inc c
+    ld a,0 ; до 255
+    or c
+    jr nz,lup2
 
     ld bc,32
 lup3:
@@ -47,41 +58,19 @@ lup4:
     or c
     jr nz,lup4
 
-    ld bc,32
-lup5:
-    push bc
-    ld a,c
-    call printkw_char_a
-    pop bc
-    inc c
-    ld a,0 ; до 255
-    or c
-    jr nz,lup5
-
-    ld bc,32
-lup6:
-    push bc
-    ld a,c
-    call printkw_char_a
-    pop bc
-    inc c
-    ld a,105
-    xor c
-    jr nz,lup6
-
   ret
 
 ;=========================
-    ld bc,1000;32
-lup2:
+    ld bc,32
+lupX:
     push bc
-    ld a,155;c
+    ld a,c
     call printkw_char_a
     pop bc
-    dec bc
-    ld a,b
-    or c
-    jr nz,lup2
+    inc c
+    ld a,55
+    xor c
+    jr nz,lupX
 
     ret
 
@@ -179,8 +168,8 @@ printkw_draw
     sub 32
     ret c ; если A < 32, выход
     ld d,0
-    jr z,.no_srch ; если A=32, то адрес уже готов             ??? надо ли
-
+   ; jr z,.no_srch ; если A=32, то адрес уже готов             ??? надо ли
+   ;                                                     пробел ускоряется на 5%
     ; умножение в цикле. A * C+1 (используем DE)
     ; HL - адрес, C=высота
     ld e,a ; DE-код (уменьшенный на 32)

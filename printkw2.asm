@@ -1,13 +1,10 @@
-printkw_drawex
-    ld hl,(ScrAddr)
-    ;ld (ScrAddrTmp),hl
+printkw_draw2
     ; ищем символ
     ld hl,(FontAddr) ; адрес фонта
     ld c,(hl) ; высота символов
     inc hl
     sub 32
     ret c ; если A < 32, выход
-    jr z,.no_srch ; если A=32, то адрес уже готов
 
     ; умножение в цикле. A * C+1 (используем DE)
     ; HL - адрес, C=высота
@@ -18,7 +15,6 @@ printkw_drawex
 .lp_mul:
     add hl,de ; 11 ткт 1 б
     djnz .lp_mul
-.no_srch:
 
     ; HL=адрес маски символа, C=высота символа
     ;
@@ -29,6 +25,8 @@ printkw_drawex
 
 
 
+    ld hl,(ScrAddr)
+    ;ld (ScrAddrTmp),hl
 
     ;                       C B - маска  ... ??? (уже сдвинута)
     ;                       E D - строка символа (уже сдвинута)
