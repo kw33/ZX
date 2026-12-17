@@ -217,7 +217,7 @@ printkw_draw
     ld a,(Shift)
     ld b,a
     ld d,0
-    ld a,(hl) ; биты симв 1й байт
+    ld a,(hl) ; биты симв (текущая строка)
     inc hl
     or a   ; CF=0
     inc b  ; чтоб зайти в конец цикла из-за b=0
@@ -229,7 +229,7 @@ printkw_draw
     djnz .lp_shift
     ld e,a ; E D - строка символа
 
-    push hl
+    push hl; адрес битов текущей строки символа в фонте
     ld hl,(ScrAddrTmp)
     ld a,(Mask)
     and (hl)
@@ -263,7 +263,7 @@ printkw_draw
 .cont:
     ld (ScrAddrTmp),hl
     pop hl ; адр.битов символа
-    dec c
+    dec c  ; счётчик строк символа
     jr nz,.lp_line
     ret
 
