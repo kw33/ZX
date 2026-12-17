@@ -178,14 +178,14 @@ printkw_draw
     inc hl
     sub 32
     ret c ; если A < 32, выход
-    jr z,.no_srch ; если A=32
-
-    ; умножение в цикле. A * C+1 (используем DE)   1
-    ; HL - адрес, C=высота
     ld d,0
-    ld e,a ; DE-код
+    jr z,.no_srch ; если A=32, то адрес уже готов             ??? надо ли
+
+    ; умножение в цикле. A * C+1 (используем DE)
+    ; HL - адрес, C=высота
+    ld e,a ; DE-код (уменьшенный на 32)
     ld b,c
-    add hl,de;байт маски (+1)
+    add hl,de;байт маски (+1) // inc b менее эффект-н. хитрость
 .lp_mul:
     add hl,de ; 11 ткт 1 б
     djnz .lp_mul
@@ -194,7 +194,7 @@ printkw_draw
     ; HL=адрес маски символа, C=высота
     ld a,(Shift)
     ld b,a
-    ld d,#FF  ; D=маска, 2й байт
+    dec d ; ld d,#FF  ; D=маска, 2й байт =#FF
     ld a,(hl) ; A=маска
     inc hl    ; адр. битов символа
     ld (Mask0),a
