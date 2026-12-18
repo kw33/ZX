@@ -1,4 +1,4 @@
-; стартуeм тут                      383 байтa
+; стартуeм тут                   386   383  375    байтa
 
     ;ld hl,FontKW
     ;call printkw_font
@@ -118,40 +118,8 @@ RectPrint
 ; L - X
 ; используется весь экран
 
-printkw_at
-    ld (PosX),hl ; ???
-    ; Получить адрес экранной памяти
-    ld a,h ; Y
-    cp 192 ; C0h
-    ret nc ; за пределами экрана!
+printkw_at  equ  printkw_char_a.at_save_hl
 
-    and %11000000 ; оставим NN для Y    C0h
-    rrca ; круговорот А вправо
-    rrca
-    rrca
-    or #40
-    ld d,a   ; старший байт: 40 и NN
-    ld a,h   ; Y
-    and %111 ; оставим SSS для Y   7h
-    or d 
-    ld d,a ; старший байт готов
-    ld a,h ; Y
-    and %111000 ; ZZZ     38h
-    rlca ; круговорот А влево
-    rlca
-    ld e,a ; младший байт адреса загружен ZZZ
-    ld a,l ; X 
-    and %11111000 ; оставим 0..31 (из пискелей в байты)
-    rrca ; круговорот А вправо
-    rrca
-    rrca
-    or e
-    ld e,a ; младший байт готов
-    ld (ScrAddr),de
-    ld a,l
-    and %111 ; смещение в пикселях 0..7
-    ld (Shift),a
-    ret
 
 ;--------------------------------------------------
 ; A - код 32..255
@@ -279,7 +247,7 @@ printkw_char_a
     ld a,(Mask0)
     ld b,8
     or a ; A = 0 ?
-    jr z,.continue ; ширина = 8
+    jr z,.continue ; ширина символа = 8
     rlca ; пропускаем первый бит (т.к. один бит есть по-любому)
     ld b,0
 .count:
@@ -292,21 +260,54 @@ printkw_char_a
     add b
     jr c,.new_line
     ld l,a
+
 .at_save_hl:
-    ld (PosX),hl
-    jp printkw_at ;             возможна возможность ! ! !
+; printkw_at: ******************************************** printkw_at:
+    ld (PosX),hl ; ???
+    ; Получить адрес экранной памяти
+    ld a,h ; Y
+    cp 192 ; C0h
+    ret nc ; за пределами экрана!
+
+    and %11000000 ; оставим NN для Y    C0h
+    rrca ; круговорот А вправо
+    rrca
+    rrca
+    or #40
+    ld d,a   ; старший байт: 40 и NN
+    ld a,h   ; Y
+    and %111 ; оставим SSS для Y   7h
+    or d 
+    ld d,a ; старший байт готов
+    ld a,h ; Y
+    and %111000 ; ZZZ     38h
+    rlca ; круговорот А влево
+    rlca
+    ld e,a ; младший байт адреса загружен ZZZ
+    ld a,l ; X 
+    and %11111000 ; оставим 0..31 (из пискелей в байты)
+    rrca ; круговорот А вправо
+    rrca
+    rrca
+    or e
+    ld e,a ; младший байт готов
+    ld (ScrAddr),de
+    ld a,l
+    and %111 ; смещение в пикселях 0..7
+    ld (Shift),a
+    ret
 
 .new_line:
+    ld l,0
     ld de,(FontAddr)
     ld a,(de)
     add h
     cp 192 ; X < 192 ?
     jr nc,.out_of_scr
     ld h,a
-    ld l,0
     jr .at_save_hl
 .out_of_scr:
-    ld hl,0
+    ld h,l;,0
     jr .at_save_hl
 
 ;--------------------------------------------------
