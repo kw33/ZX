@@ -1,4 +1,4 @@
-; стартуeм тут                   386   383  375    байтa
+; стартуeм тут                   386   383  375  371   байтa
 
     ;ld hl,FontKW
     ;call printkw_font
@@ -14,39 +14,17 @@
   ;  ld hl,stroka
   ;  call printkw_str_a
 
-    ld bc,32
-lup1:
-    push bc
-    ld a,c
-    call printkw_char_a
-    pop bc
-    inc c
-    ld a,0 ; до 255
-    or c
-    jr nz,lup1
 
-    ld bc,32
-lup2:
-    push bc
-    ld a,c
-    call printkw_char_a
-    pop bc
-    inc c
-    ld a,0 ; до 255
-    or c
-    jr nz,lup2
+; 7 раз выводить символы от 32 до 255 в printkw_char_a
+; 1,5 сек 75 тиков {для стандартного - 0,84 сек, 42 тиков, столько-же симв-в}
+    call subrou
+    call subrou
+    call subrou
+    call subrou
+    call subrou
+    call subrou
 
-    ld bc,32
-lup3:
-    push bc
-    ld a,c
-    call printkw_char_a
-    pop bc
-    inc c
-    ld a,0 ; до 255
-    or c
-    jr nz,lup3
-
+subrou
     ld bc,32
 lup4:
     push bc
@@ -57,7 +35,6 @@ lup4:
     ld a,0 ; до 255
     or c
     jr nz,lup4
-
   ret
 
 ;=========================
@@ -101,7 +78,6 @@ FontAddr defw FontKW7
 ScrAddr  defw 4000h
 Shift defb 0 ; 0..7
 Mask  defw 0000h
-;Mask0 defb 0
 PosX  defb 0
 PosY  defb 0
 PosXnew defb 0
@@ -150,11 +126,11 @@ printkw_draw
 
     ; HL=адрес маски символа, C=высота                       +HL  +C
     ld a,(Shift)
-    ld b,a  ;                                                +B
-    dec d ; ld d,#FF  ; D=маска, 2й байт =#FF
+    ld b,a    ; B = Shift                                    +B
+    dec d     ; ld d,#FF  ; D=маска, 2й байт =#FF
     ld a,(hl) ; A=маска                                       A F
     inc hl    ; адр. битов символа
-    push af ; ld (Mask0),a ;                                        ? ? ? ! ! !
+    push af
 
     ; делаем маску
     ; CF=0 при правильных параметрах
@@ -173,7 +149,7 @@ printkw_draw
     ; С - кол-во строк символа
 .lp_line:  ; вывод строк символа ************************
     ld a,(Shift)
-    ld b,a
+    ld b,a ; B = Shift
     ld d,0
     ld a,(hl) ; биты симв (текущая строка)
     inc hl
@@ -246,9 +222,8 @@ printkw_setfont
 
 printkw_char_a
     call printkw_draw
-    ; a = маска отрисованного символа
+    ; a = маска отрисованного символа (из фонта)
     ; вычислим ширину символа
-    ;ld a,(Mask0)
     ld b,8
     or a ; A = 0 ?
     jr z,.continue ; ширина символа = 8
