@@ -101,7 +101,7 @@ FontAddr defw FontKW7
 ScrAddr  defw 4000h
 Shift defb 0 ; 0..7
 Mask  defw 0000h
-Mask0 defb 0
+;Mask0 defb 0
 PosX  defb 0
 PosY  defb 0
 PosXnew defb 0
@@ -131,7 +131,7 @@ printkw_draw
     ld (ScrAddrTmp),hl
     ; ищем символ
     ld hl,(FontAddr) ; адрес фонта
-    ld c,(hl) ; высота символов
+    ld c,(hl) ; высота символов                              +C
     inc hl
     sub 32
     ret c ; если A < 32, выход
@@ -148,29 +148,30 @@ printkw_draw
     djnz .lp_mul
 .no_srch:
 
-    ; HL=адрес маски символа, C=высота
+    ; HL=адрес маски символа, C=высота                       +HL  +C
     ld a,(Shift)
-    ld b,a
+    ld b,a  ;                                                +B
     dec d ; ld d,#FF  ; D=маска, 2й байт =#FF
-    ld a,(hl) ; A=маска
+    ld a,(hl) ; A=маска                                       A F
     inc hl    ; адр. битов символа
-    ld (Mask0),a
+    push af ; ld (Mask0),a ;                                        ? ? ? ! ! !
+
     ; делаем маску
     ; CF=0 при правильных параметрах
     scf
-    inc b ; чтоб зайти в конец цикла из-за b=0
+    inc b ; чтоб зайти в конец цикла из-за b=0              +B
     jr .lp_cond_mask
 .lp_shift_mask:
-    rra  ; вправо через CF    4 ткт 1 б
-    rr d ; CF на выходе = 1   8 ткт 2 б
+    rra  ; вправо через CF    4 ткт 1 б                     +A
+    rr d ; CF на выходе = 1   8 ткт 2 б                     +D
 .lp_cond_mask:
     djnz .lp_shift_mask
-    ld e,a
-    ld (Mask),de
+    ld e,a	 ;                                          +E
+    ld (Mask),de ;                                           DE=
 
     ; HL - адрес символа в фонте
     ; С - кол-во строк символа
-.lp_line:  ; вывод строк символа
+.lp_line:  ; вывод строк символа ************************
     ld a,(Shift)
     ld b,a
     ld d,0
@@ -209,7 +210,7 @@ printkw_draw
 	  ;  cp #58   ; также может увеличиться номер трети экрана (*)
 	  ;  jr z,.out_of_screen
 	    AND 7    ; CF=0
-	    jr NZ,.cont ; внутри знакоместа остались
+	    jr NZ,.cont ; внутри знакоместа остались {поменять местами ветки?}
 	    LD A,L	; переход на след. знакоместо
 	    ADD A,32
 	    LD L,A
@@ -222,6 +223,7 @@ printkw_draw
     pop hl ; адр.битов символа
     dec c  ; счётчик строк символа
     jr nz,.lp_line
+    pop af
     ret
 
 .next_third:
@@ -229,6 +231,7 @@ printkw_draw
     cp h
     jr nz,.cont
     pop hl
+    pop af
     ret
 
 ;--------------------------------------------------
@@ -243,8 +246,9 @@ printkw_setfont
 
 printkw_char_a
     call printkw_draw
+    ; a = маска отрисованного символа
     ; вычислим ширину символа
-    ld a,(Mask0)
+    ;ld a,(Mask0)
     ld b,8
     or a ; A = 0 ?
     jr z,.continue ; ширина символа = 8
