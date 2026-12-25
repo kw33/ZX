@@ -77,7 +77,7 @@ begin_of_block:
 FontAddr defw FontKW7
 ScrAddr  defw 4000h
 Shift defb 0 ; 0..7
-Mask  defw 0000h
+;Mask  defw 0000h
 PosX  defb 0
 PosY  defb 0
 PosXnew defb 0
@@ -103,6 +103,7 @@ printkw_at  equ  printkw_char_a.at_save_hl
 ; даже часть символа (на правом крае и нижнем крае экрана)
 
 printkw_draw
+    push ix
     ld hl,(ScrAddr)
     ld (ScrAddrTmp),hl
     ; ищем символ
@@ -113,7 +114,7 @@ printkw_draw
     ret c ; если A < 32, выход
     ld d,0
    ; jr z,.no_srch ; если A=32, то адрес уже готов             ??? надо ли
-   ;                                                     пробел ускоряется на 5%
+   ;                                                    пробел ускоряется на 5%
     ; умножение в цикле. A * C+1 (используем DE)
     ; HL - адрес, C=высота
     ld e,a ; DE-код (уменьшенный на 32)
@@ -143,7 +144,8 @@ printkw_draw
 .lp_cond_mask:
     djnz .lp_shift_mask
     ld e,a	 ;                                          +E
-    ld (Mask),de ;                                           DE=
+    push de ;                                           DE=
+    pop ix
 
     ; HL - адрес символа в фонте
     ; С - кол-во строк символа
@@ -165,7 +167,7 @@ printkw_draw
 
     push hl; адрес битов текущей строки символа в фонте
     ld hl,(ScrAddrTmp)
-    ld a,(Mask)
+    ld a,ixl ;(Mask)
     and (hl)
     or e   ; 1й байт символа
     ld (hl),a
@@ -174,7 +176,7 @@ printkw_draw
     ld a,l ; мл.байт адр.
     and %11111 ; 0..31
     jr z,.cross_edge ; перешло на след.строку
-    ld a,(Mask+1)
+    ld a,ixh ;(Mask+1)
     and (hl)
     or d ; 2й
     ld (hl),a	     ; D R A W   E N D
@@ -199,7 +201,9 @@ printkw_draw
     pop hl ; адр.битов символа
     dec c  ; счётчик строк символа
     jr nz,.lp_line
+.end:
     pop af
+    pop ix
     ret
 
 .next_third:
@@ -207,8 +211,7 @@ printkw_draw
     cp h
     jr nz,.cont
     pop hl
-    pop af
-    ret
+    jr .end
 
 ;--------------------------------------------------
 ; HL - адрес знакогенератора
