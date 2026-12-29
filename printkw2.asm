@@ -31,6 +31,20 @@ printkw_draw2
     ld a,(hl) ; A = маска
     inc hl    ; адрес первой строки символа в фонте
 
+    ; сдвиг                 B - Shift     scf
+    inc b ; чтоб зайти в конец цикла из-за b=0              +B
+    jr .lp_cond_mask
+.lp_shift_mask:
+    rra  ; вправо через CF    4 ткт 1 б                     +A
+    rr d ; CF на выходе = 1   8 ткт 2 б                     +D
+.lp_cond_mask:
+    djnz .lp_shift_mask
+    ld e,a	 ;                                          +E
+
+
+
+
+
 
 
     ld hl,(ScrAddr)
@@ -49,10 +63,10 @@ printkw_draw2
     ; определить, когда не надо второй байт рисовать (при b = #FF)
     ld a,b   ; 2й (правый) байт маски
     inc b
-    jr z,.pass ; 2й байт рисовать не надо
+    jr z,.pass ; 2й байт рисовать не надо       это делать только для двух раздельных циклов рисования левого и проавого байтов
     and (hl)
     or d     ; 2й
-    ld (hl),a	     ; L I N E   D R A W   E N D
+    ld (hl),a	     ; L I N E   D R A W
 
 
 

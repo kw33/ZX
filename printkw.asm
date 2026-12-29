@@ -1,4 +1,4 @@
-; стартуeм тут                   386   383  375  371   байтa
+; стартуeм тут          386  383  375  371  370 байтa
 
     ;ld hl,FontKW
     ;call printkw_font
@@ -77,7 +77,6 @@ begin_of_block:
 FontAddr defw FontKW7
 ScrAddr  defw 4000h
 Shift defb 0 ; 0..7
-;Mask  defw 0000h
 PosX  defb 0
 PosY  defb 0
 PosXnew defb 0
@@ -94,7 +93,7 @@ RectPrint
 ; L - X
 ; используется весь экран
 
-printkw_at  equ  printkw_char_a.at_save_hl
+printkw_at  equ  printkw_char_a.at
 
 
 ;--------------------------------------------------
@@ -179,7 +178,7 @@ printkw_draw
     ld a,ixh ;(Mask+1)
     and (hl)
     or d ; 2й
-    ld (hl),a	     ; D R A W   E N D
+    ld (hl),a	     ; D R A W   to screen
 .cross_edge:
     dec l
 	    ; на 1 пиксель ниже -----------------
@@ -243,7 +242,7 @@ printkw_char_a
     jr c,.new_line
     ld l,a
 
-.at_save_hl:
+.at:
 ; printkw_at: ******************************************** printkw_at:
     ld (PosX),hl ; ???
     ; Получить адрес экранной памяти
@@ -252,7 +251,7 @@ printkw_char_a
     ret nc ; за пределами экрана!
 
     and %11000000 ; оставим NN для Y    C0h
-    rrca ; круговорот А вправо
+    rrca   ; круговорот А вправо
     rrca
     rrca
     or #40
@@ -263,7 +262,7 @@ printkw_char_a
     ld d,a ; старший байт готов
     ld a,h ; Y
     and %111000 ; ZZZ     38h
-    rlca ; круговорот А влево
+    rlca   ; круговорот А влево
     rlca
     ld e,a ; младший байт адреса загружен ZZZ
     ld a,l ; X 
@@ -287,10 +286,10 @@ printkw_char_a
     cp 192 ; X < 192 ?
     jr nc,.out_of_scr
     ld h,a
-    jr .at_save_hl
+    jr .at
 .out_of_scr:
     ld h,l;,0
-    jr .at_save_hl
+    jr .at
 
 ;--------------------------------------------------
 ; Вывод ASCIIZ-строки (используя printkw_char_a)
@@ -445,13 +444,13 @@ printkw_char
     ld e,a
     ld a,(RectPrint.Y2)
     cp e    ; cp Y2,PosY+dY +dY-1
-    jr c,.doesntfeety ; низ новой строки не влазит
+    jr c,.doesntfity ; низ новой строки не влазит
 
     ld (RectPrint.Y1),a
     ld a,(RectPrint.X1)
     jr .savex
 
-.doesntfeety:			 ;             ? ? ?
+.doesntfity:			;             ? ? ?
 
     ret
   nop
@@ -468,6 +467,15 @@ end_of_block:
   include printkw2.asm
 ;--------------------------------------------------
   include fontkw7.inc
+;------------------------------------------------------------------------------
+;------------------------------------------------------------------------------
+
+; ld hl,nnnn - 3b 10t
+; jp (hl) - 1b 4t
+
+; call nnnn - 3b 10t
+; ret - 1b 10t
+
 
 ;-----------
    ; ld a,(NNNNN) - 3B 13t
