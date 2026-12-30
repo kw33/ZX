@@ -1,4 +1,5 @@
-; стартуeм тут          386  383  375  371  370 байтa
+; стартуeм тут          386  383  375  371  370       байтa
+; замер timings_bas.tap                    1.48
 
     ;ld hl,FontKW
     ;call printkw_font
@@ -129,10 +130,10 @@ printkw_draw
     ld b,a    ; B = Shift                                    +B
     dec d     ; ld d,#FF  ; D=маска, 2й байт =#FF
     ld a,(hl) ; A=маска                                       A F
-    inc hl    ; адр. битов символа
-    push af
+    inc hl    ; адр. битов символа, флаги не изм.
+    push af   ; сохр. маску для выходного значения
 
-    ; делаем маску
+    ; сдвигаем маску
     ; CF=0 при правильных параметрах
     scf
     inc b ; чтоб зайти в конец цикла из-за b=0              +B
@@ -152,16 +153,15 @@ printkw_draw
     ld a,(Shift)
     ld b,a ; B = Shift
     ld d,0
+    cp d ; ZF=?  CF=0
     ld a,(hl) ; биты симв (текущая строка)
     inc hl ; не меняет флаги
-    or a   ; CF=0
-    inc b  ; чтоб зайти в конец цикла из-за b=0
-    jr .lp_cond
+    jr z,.lp_pass ; Shift=0
 .lp_shift: ; сдвиг строки символа
     rra    ; вправо через CF
     rr d   ; CF на выходе = 0
-.lp_cond:
     djnz .lp_shift
+.lp_pass:
     ld e,a ; E D - строка символа
 
     push hl; адрес битов текущей строки символа в фонте
@@ -437,7 +437,7 @@ printkw_char
     ld a,(RectPrint.Y2)
     ld d,e  ; новая координата PosYnew
     cp e    ; cp Y2,PosY+dY
-    jr c,.doesntfeety ; верх новой строки уже не влазит
+    jr c,.doesntfity ; верх новой строки уже не влазит
     ld a,e
     dec a
     add a,c ; низ новой строки
