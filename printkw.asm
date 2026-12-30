@@ -143,8 +143,8 @@ printkw_draw
 .lp_cond_mask:
     djnz .lp_shift_mask
     ld e,a	 ;                                          +E
-    push de ;                                           DE=
-    pop ix
+    push de ;                                                DE--
+    pop ix  ;                                               +IX
 
     ; HL - адрес символа в фонте
     ; С - кол-во строк символа
@@ -153,7 +153,7 @@ printkw_draw
     ld b,a ; B = Shift
     ld d,0
     ld a,(hl) ; биты симв (текущая строка)
-    inc hl
+    inc hl ; не меняет флаги
     or a   ; CF=0
     inc b  ; чтоб зайти в конец цикла из-за b=0
     jr .lp_cond
