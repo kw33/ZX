@@ -1,5 +1,5 @@
-; стартуeм тут          386  383  375  371  370       байтa
-; замер timings_bas.tap                    1.48
+; стартуeм тут          386  383  375  371  370  372     байтa
+; замер timings_bas.tap                    1.48 1.42
 
     ;ld hl,FontKW
     ;call printkw_font
@@ -8,7 +8,9 @@
   ;  call printkw_at
     ld a,128;253
     ld (PosX),a
-
+    ld a,(PosY)
+    add a,2
+    ld (PosY),a
   ;  ld a,33
   ;  call printkw_char ; оконный вывод ))
 
@@ -81,7 +83,7 @@ Shift defb 0 ; 0..7
 PosX  defb 0
 PosY  defb 0
 PosXnew defb 0
-ScrAddrTmp defw 0
+ScrAddrTmp defw 0     ;  ? ? ?
 RectPrint
 .X1 defb 0
 .Y1 defb 0
@@ -97,24 +99,25 @@ RectPrint
 printkw_at  equ  printkw_char_a.at
 
 
-;--------------------------------------------------
-; A - код 32..255
+;--------------------------------------------------   Ќ≈корректный выход ! ! !
+; A - код 32..255                                     при коде < 32
 ; рисует на всЄм экране
 ; даже часть символа (на правом крае и нижнем крае экрана)
 
 printkw_draw
-    push ix
+    sub 32
+    jr nc,.contin ; если A < 32, код = '?'
+    ld a,'?'
+.contin:
+    push ix ; сохран€ем IX
     ld hl,(ScrAddr)
     ld (ScrAddrTmp),hl
     ; ищем символ
     ld hl,(FontAddr) ; адрес фонта
     ld c,(hl) ; высота символов                              +C
-    inc hl
-    sub 32
-    ret c ; если A < 32, выход
+    inc hl    ; флаги не изм.
     ld d,0
-   ; jr z,.no_srch ; если A=32, то адрес уже готов             ??? надо ли
-   ;                                                    пробел ускор€етс€ на 5%
+    ; jr z,.no_srch ; если A=32, то адрес уже готов     пробел ускор€етс€ на 5%
     ; умножение в цикле. A * C+1 (используем DE)
     ; HL - адрес, C=высота
     ld e,a ; DE-код (уменьшенный на 32)
@@ -123,12 +126,12 @@ printkw_draw
 .lp_mul:
     add hl,de ; 11 ткт 1 б
     djnz .lp_mul
-.no_srch:
+;.no_srch:
 
-    ; HL=адрес маски символа, C=высота                       +HL  +C
+    ; HL=адрес маски символа, C=высота   B=0  D=0            +HL  +C
+    dec d     ; ld d,#FF  ; D=маска, 2й байт =#FF
     ld a,(Shift)
     ld b,a    ; B = Shift                                    +B
-    dec d     ; ld d,#FF  ; D=маска, 2й байт =#FF
     ld a,(hl) ; A=маска                                       A F
     inc hl    ; адр. битов символа, флаги не изм.
     push af   ; сохр. маску дл€ выходного значени€
@@ -165,7 +168,7 @@ printkw_draw
     ld e,a ; E D - строка символа
 
     push hl; адрес битов текущей строки символа в фонте
-    ld hl,(ScrAddrTmp)
+    ld hl,(ScrAddrTmp) ;                                       ? ? ?
     ld a,ixl ;(Mask)
     and (hl)
     or e   ; 1й байт символа
